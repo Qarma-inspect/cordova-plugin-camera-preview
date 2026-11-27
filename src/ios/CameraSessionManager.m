@@ -769,15 +769,49 @@
   [AVCaptureDevice requestAccessForMediaType:mediaType completionHandler:^(BOOL granted) {
     if (!granted) {
       //Not granted access to mediaType
+      // UIAlertView throws on a UIScene based app (cordova-ios 8+), so use UIAlertController.
       dispatch_async(dispatch_get_main_queue(), ^{
-          [[[UIAlertView alloc] initWithTitle:@"Error"
-                                      message:@"Camera permission not found. Please, check your privacy settings."
-                                     delegate:self
-                            cancelButtonTitle:@"OK"
-                            otherButtonTitles:nil] show];
+          UIViewController *presenter = [self topMostViewController];
+          if (presenter == nil) {
+            return;
+          }
+          UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Error"
+                                                                         message:@"Camera permission not found. Please, check your privacy settings."
+                                                                  preferredStyle:UIAlertControllerStyleAlert];
+          [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+          [presenter presentViewController:alert animated:YES completion:nil];
       });
     }
   }];
+}
+
+// The view controller an alert can be presented from: the delegate's window when it has one,
+// otherwise the key window of the foreground scene, walked up to the top-most presented controller.
+- (UIViewController *)topMostViewController {
+  UIWindow *window = nil;
+  if ([self.delegate isKindOfClass:[UIViewController class]]) {
+    window = ((UIViewController *)self.delegate).view.window;
+  }
+  if (window == nil) {
+    for (UIScene *scene in [UIApplication sharedApplication].connectedScenes) {
+      if (scene.activationState == UISceneActivationStateForegroundActive && [scene isKindOfClass:[UIWindowScene class]]) {
+        for (UIWindow *candidate in ((UIWindowScene *)scene).windows) {
+          if (candidate.isKeyWindow) {
+            window = candidate;
+            break;
+          }
+        }
+      }
+      if (window != nil) {
+        break;
+      }
+    }
+  }
+  UIViewController *top = window.rootViewController;
+  while (top.presentedViewController != nil) {
+    top = top.presentedViewController;
+  }
+  return top;
 }
 
 // Find a camera with the specified AVCaptureDevicePosition, returning nil if one is not found
