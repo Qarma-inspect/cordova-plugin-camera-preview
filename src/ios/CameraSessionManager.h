@@ -36,6 +36,7 @@
 - (void) tapToFocus:(CGFloat)xPoint yPoint:(CGFloat)yPoint;
 - (void) takePictureOnFocus;
 - (void) setTorchMode;
+- (AVCaptureVideoOrientation) getPreviewOrientation;
 - (AVCaptureVideoOrientation) getCurrentOrientation:(UIInterfaceOrientation)toInterfaceOrientation;
 
 @property (atomic) CIFilter *ciFilter;

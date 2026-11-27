@@ -72,6 +72,8 @@
           // without this part, the video preview is offset and looks wierd.
           [previewLayer setFrame:CGRectMake(self.view.bounds.origin.x, self.view.bounds.origin.y, self.view.frame.size.width,  self.view.frame.size.height)];
           [self.view.layer insertSublayer:previewLayer atIndex:0];
+          self.previewLayer = previewLayer;
+          [self updatePreviewOrientation];
 
           dispatch_async(self.sessionManager.sessionQueue, ^{
               NSLog(@"Starting session");
@@ -154,8 +156,28 @@
   return YES;
 }
 
+// The preview layer defaults to portrait. When the window is landscape (an iPad ignores the
+// app's portrait lock) a portrait preview draws the camera feed rotated 90°, so keep the layer
+// in the window's orientation.
+- (void) updatePreviewOrientation {
+  AVCaptureVideoOrientation orientation = [self.sessionManager getPreviewOrientation];
+  AVCaptureConnection *connection = self.previewLayer.connection;
+  if (connection != nil && [connection isVideoOrientationSupported]) {
+    [connection setVideoOrientation:orientation];
+  }
+}
+
 -(void) willRotateToInterfaceOrientation:(UIInterfaceOrientation)toInterfaceOrientation duration:(NSTimeInterval)duration {
   [self.sessionManager updateOrientation:[self.sessionManager getCurrentOrientation:toInterfaceOrientation]];
+}
+
+// Also covers landscape-left <-> landscape-right, which keeps the window size, so the JS side
+// never restarts the preview for it.
+- (void) viewWillTransitionToSize:(CGSize)size withTransitionCoordinator:(id<UIViewControllerTransitionCoordinator>)coordinator {
+  [super viewWillTransitionToSize:size withTransitionCoordinator:coordinator];
+  [coordinator animateAlongsideTransition:nil completion:^(id<UIViewControllerTransitionCoordinatorContext> context) {
+    [self updatePreviewOrientation];
+  }];
 }
 
 @end

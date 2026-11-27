@@ -74,12 +74,16 @@
       if(self.iosVersion < 17) {
           [self.sessionManager setupSession:defaultCamera completion:^(BOOL started) {
 
+            // The preview layer only has a connection to orient once the camera input is added.
+            dispatch_async(dispatch_get_main_queue(), ^{ [self.cameraRenderController updatePreviewOrientation]; });
             [self.commandDelegate sendPluginResult:[CDVPluginResult resultWithStatus:CDVCommandStatus_OK] callbackId:command.callbackId];
 
           }];
       } else {
           [self.sessionManager setupSessionOnIOS17:defaultCamera completion:^(BOOL started) {
 
+            // The preview layer only has a connection to orient once the camera input is added.
+            dispatch_async(dispatch_get_main_queue(), ^{ [self.cameraRenderController updatePreviewOrientation]; });
             [self.commandDelegate sendPluginResult:[CDVPluginResult resultWithStatus:CDVCommandStatus_OK] callbackId:command.callbackId];
 
           }];

@@ -21,10 +21,13 @@
 @interface CameraRenderController : UIViewController <OnFocusDelegate> {}
 
 @property (nonatomic) CameraSessionManager *sessionManager;
+@property (nonatomic) AVCaptureVideoPreviewLayer *previewLayer;
 @property (nonatomic) NSLock *renderLock;
 @property BOOL dragEnabled;
 @property BOOL tapToTakePicture;
 @property BOOL tapToFocus;
 @property (nonatomic, assign) id delegate;
+
+- (void) updatePreviewOrientation;
 
 @end

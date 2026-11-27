@@ -71,6 +71,30 @@
   return [self getCurrentOrientation: [[UIApplication sharedApplication] statusBarOrientation]];
 }
 
+// The orientation the preview must be drawn in: the app window's. statusBarOrientation is
+// deprecated in a UIScene based app, and on an iPad the window can be landscape even while the
+// app asks for portrait, so read it from the window scene.
+- (AVCaptureVideoOrientation) getPreviewOrientation {
+  return [self getCurrentOrientation: [self windowInterfaceOrientation]];
+}
+
+- (UIInterfaceOrientation) windowInterfaceOrientation {
+  UIWindowScene *fallback = nil;
+  for (UIScene *scene in [[UIApplication sharedApplication] connectedScenes]) {
+    if (![scene isKindOfClass:[UIWindowScene class]]) {
+      continue;
+    }
+    UIWindowScene *windowScene = (UIWindowScene *)scene;
+    if (windowScene.activationState == UISceneActivationStateForegroundActive) {
+      return windowScene.interfaceOrientation;
+    }
+    if (fallback == nil) {
+      fallback = windowScene;
+    }
+  }
+  return fallback != nil ? fallback.interfaceOrientation : UIInterfaceOrientationPortrait;
+}
+
 - (AVCaptureVideoOrientation) getCurrentOrientation:(UIInterfaceOrientation)toInterfaceOrientation {
   AVCaptureVideoOrientation orientation;
   switch (toInterfaceOrientation) {
